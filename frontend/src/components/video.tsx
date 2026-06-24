@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { Play, Pause, SkipBack, SkipForward, Volume2, Captions, Loader2, XCircle, Maximize, Minimize, FastForward } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Volume2, Captions, Loader2, XCircle, Maximize, Minimize, FastForward, Ear } from 'lucide-react';
+import { SignLanguageTutor } from './SignLanguageTutor';
+import { SoundBarVisualizer } from './SoundBarVisualizer';
 import { useSkipOptionalItem, useStartItem, useStopItem, useStoreWatchTimeTrack, useUpsertWatchTime } from '../hooks/hooks';
 
 
@@ -73,6 +75,7 @@ export default function Video({ URL, startTime, nextItemId, endTime, points, ano
   const [videoEnded, setVideoEnded] = useState(false);
   // Rotating quote shown during the "preparing environment" delay.
   const [quoteIndex, setQuoteIndex] = useState(0);
+  const [showSignLanguage, setShowSignLanguage] = useState(false);
   useEffect(() => {
     if (readyToDetect) return;
     const id = setInterval(() => {
@@ -1212,7 +1215,15 @@ export default function Video({ URL, startTime, nextItemId, endTime, points, ano
 
               />
 
-
+              <SoundBarVisualizer playing={playing} />
+              
+              {showSignLanguage && (
+                <SignLanguageTutor 
+                  playing={playing} 
+                  currentTime={currentTime} 
+                  onClose={() => setShowSignLanguage(false)} 
+                />
+              )}
 
               {/* Multiple overlay layers to block YouTube controls */}
 
@@ -1850,6 +1861,31 @@ export default function Video({ URL, startTime, nextItemId, endTime, points, ano
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
 
               <TooltipProvider>
+                {/* Sign Language Toggle */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={() => setShowSignLanguage(prev => !prev)}
+                      variant="ghost"
+                      size="icon"
+                      className={`rounded-sm relative group transition-colors duration-200 ${showSignLanguage
+                        ? "text-black dark:text-white"
+                        : "text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white"
+                        }`}
+                    >
+                      <span className="scale-[1.4] flex items-center justify-center">
+                        <Ear className="h-6 w-6" strokeWidth={2.5} />
+                      </span>
+                      {showSignLanguage && (
+                        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-5 h-[2px] bg-red-500 rounded-full"></span>
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Toggle Sign Language Interpreter</p>
+                  </TooltipContent>
+                </Tooltip>
+
                 {/* Subtitles */}
                 <Tooltip>
                   <TooltipTrigger asChild>
